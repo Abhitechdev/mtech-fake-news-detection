@@ -1,0 +1,21 @@
+{
+  "dataset_sha256": "38bf7e046c3a59b2c746c38f2fb74f4603493c6ed9c997f2f2ddb3969705fb42",
+  "seed": 42,
+  "train": 800,
+  "held_out": 200,
+  "labels": [
+    "Fake",
+    "Real"
+  ],
+  "confusion_matrix": [
+    [
+      94,
+      6
+    ],
+    [
+      6,
+      94
+    ]
+  ],
+  "accuracy": 0.94
+}

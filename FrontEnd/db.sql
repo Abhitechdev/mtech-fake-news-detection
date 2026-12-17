@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS users (
+    email TEXT PRIMARY KEY COLLATE NOCASE,
+    name TEXT NOT NULL,
+    password_hash TEXT NOT NULL
+);
+

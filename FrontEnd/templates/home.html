@@ -1,0 +1,361 @@
+<!DOCTYPE HTML>
+<html>
+	<head>
+		<link rel="icon" href="data:,">
+		<title>Advancing Fake News Detection Hybrid Deep Learning</title>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="stylesheet" href="/static/css/main.css" />
+		<noscript><link rel="stylesheet" href="/static/css/noscript.css" /></noscript>
+		<style>
+			/* Loading Overlay - matches Dimension theme */
+			#loading-overlay {
+				position: fixed;
+				top: 0; left: 0;
+				width: 100%; height: 100%;
+				background: rgba(27, 31, 34, 0.92);
+				display: none;
+				justify-content: center;
+				align-items: center;
+				flex-direction: column;
+				z-index: 9999;
+			}
+			.loader-spinner {
+				width: 40px; height: 40px;
+				border: 3px solid rgba(255, 255, 255, 0.2);
+				border-top: 3px solid #ffffff;
+				border-radius: 50%;
+				animation: loader-spin 0.8s linear infinite;
+				margin-bottom: 1.5rem;
+			}
+			@keyframes loader-spin {
+				0% { transform: rotate(0deg); }
+				100% { transform: rotate(360deg); }
+			}
+			#loading-overlay p {
+				color: rgba(255,255,255,0.75);
+				font-size: 0.9rem;
+				letter-spacing: 0.2rem;
+				text-transform: uppercase;
+			}
+
+			/* Results */
+			.result-verdict {
+				text-align: center;
+				font-size: 2.4rem;
+				font-weight: 700;
+				letter-spacing: 0.35rem;
+				text-transform: uppercase;
+				margin: 1.5rem 0 2rem 0;
+			}
+			.result-verdict.true-label { color: #4CAF50; text-shadow: 0 0 20px rgba(76, 175, 80, 0.4); }
+			.result-verdict.fake-label { color: #f44336; text-shadow: 0 0 20px rgba(244, 67, 54, 0.4); }
+
+			.word-scores {
+				display: flex;
+				gap: 1.5rem;
+				margin-bottom: 2rem;
+			}
+			.word-score-box {
+				flex: 1;
+				border: solid 1px rgba(255, 255, 255, 0.3);
+				background: rgba(255, 255, 255, 0.03);
+				border-radius: 4px;
+				padding: 1.2rem;
+				text-align: center;
+			}
+			.word-score-box .label {
+				font-size: 0.75rem;
+				letter-spacing: 0.15rem;
+				text-transform: uppercase;
+				color: rgba(255, 255, 255, 0.5);
+				margin-bottom: 0.5rem;
+			}
+			.word-score-box .value {
+				font-size: 1.6rem;
+				font-weight: 600;
+				color: #ffffff;
+			}
+
+			/* Feature Importance Graph */
+			.word-graph-container {
+				background: rgba(255, 255, 255, 0.03);
+				border: solid 1px rgba(255, 255, 255, 0.2);
+				border-radius: 6px;
+				padding: 1.5rem;
+				margin: 1.5rem 0 2rem 0;
+			}
+			.word-graph-title {
+				text-align: center;
+				font-size: 0.9rem;
+				letter-spacing: 0.15rem;
+				text-transform: uppercase;
+				color: #ffffff;
+				margin-bottom: 0.5rem;
+			}
+			.word-graph-legend {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				font-size: 0.7rem;
+				color: rgba(255, 255, 255, 0.6);
+				margin-bottom: 1.2rem;
+				padding: 0 0.5rem;
+				border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+				padding-bottom: 0.6rem;
+			}
+			.word-graph-legend .legend-fake { color: #f44336; font-weight: 600; }
+			.word-graph-legend .legend-center { color: rgba(255, 255, 255, 0.4); }
+			.word-graph-legend .legend-real { color: #4CAF50; font-weight: 600; }
+
+			.word-bars-list {
+				display: flex;
+				flex-direction: column;
+				gap: 0.65rem;
+			}
+			.word-bar-row {
+				display: flex;
+				align-items: center;
+				gap: 0.6rem;
+			}
+			.word-word-label {
+				width: 105px;
+				font-size: 0.85rem;
+				font-weight: 600;
+				color: rgba(255, 255, 255, 0.95);
+				text-align: right;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+			.word-left-val {
+				width: 55px;
+				font-size: 0.75rem;
+				font-weight: 600;
+				color: #E57373;
+				text-align: right;
+				white-space: nowrap;
+			}
+			.word-right-val {
+				width: 55px;
+				font-size: 0.75rem;
+				font-weight: 600;
+				color: #81C784;
+				text-align: left;
+				white-space: nowrap;
+			}
+			.word-bar-track {
+				flex: 1;
+				height: 22px;
+				background: rgba(255, 255, 255, 0.06);
+				border-radius: 4px;
+				position: relative;
+				overflow: hidden;
+			}
+			.word-center-axis {
+				position: absolute;
+				left: 50%;
+				top: 0;
+				bottom: 0;
+				width: 2px;
+				background: rgba(255, 255, 255, 0.45);
+				z-index: 2;
+			}
+			.word-bar {
+				position: absolute;
+				top: 2px;
+				bottom: 2px;
+				
+				border-radius: 2px;
+				transition: width 0.4s ease-out;
+			}
+			.word-bar.positive {
+				background: #4CAF50;
+				box-shadow: 0 0 8px rgba(76, 175, 80, 0.4);
+			}
+			.word-bar.negative {
+				background: #f44336;
+				box-shadow: 0 0 8px rgba(244, 67, 54, 0.4);
+			}
+
+			.token-chips {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5rem;
+				justify-content: center;
+				margin-top: 1rem;
+			}
+			.token-chip {
+				padding: 0.35rem 0.85rem;
+				border-radius: 4px;
+				border: solid 1px rgba(255, 255, 255, 0.3);
+				font-size: 0.8rem;
+				background: rgba(255, 255, 255, 0.02);
+			}
+			.token-chip.positive { border-color: #4CAF50; color: #81C784; }
+			.token-chip.negative { border-color: #f44336; color: #E57373; }
+
+			.word-note {
+				text-align: center;
+				font-size: 0.72rem;
+				color: rgba(255, 255, 255, 0.5);
+				margin-top: 1.2rem;
+				line-height: 1.6;
+				letter-spacing: 0.05rem;
+			}
+
+			/* Summary Sections */
+			.summary-section {
+				margin-top: 2rem;
+				border-top: solid 1px rgba(255, 255, 255, 0.2);
+				padding-top: 1.5rem;
+			}
+			.summary-box {
+				background: rgba(255, 255, 255, 0.05);
+				border-left: solid 4px #ffffff;
+				padding: 1rem 1.5rem;
+				margin-bottom: 1.5rem;
+				border-radius: 0 4px 4px 0;
+			}
+			.summary-box.evidence {
+				border-left-color: #4CAF50;
+			}
+			.result-verdict.fake-label ~ .summary-section .summary-box.evidence {
+				border-left-color: #f44336;
+			}
+			.summary-box h4 {
+				font-size: 0.7rem;
+				letter-spacing: 0.15rem;
+				text-transform: uppercase;
+				color: rgba(255, 255, 255, 0.5);
+				margin-bottom: 0.5rem;
+			}
+			.summary-box p {
+				margin: 0;
+				font-size: 0.95rem;
+				line-height: 1.6;
+				color: rgba(255, 255, 255, 0.9);
+			}
+		</style>
+	</head>
+	<body class="is-preload">
+
+		<!-- Loading Overlay -->
+		<div id="loading-overlay">
+			<div class="loader-spinner"></div>
+			<p>Predicting... Please wait</p>
+		</div>
+
+		<div id="wrapper">
+			<header id="header">
+				<div class="logo">
+					<span class="icon fa-newspaper"></span>
+				</div>
+				<div class="content">
+					<div class="inner">
+						<h1>Advancing Fake News Detection</h1>
+						<p>Hybrid Deep Learning with FastText and Explainable AI</p>
+					</div>
+				</div>
+				<nav>
+					<ul>
+						<li><a href="#prediction">Analyze</a></li>
+						<li><a href="{{ url_for('about') }}">About</a></li>
+						<li><a href="{{ url_for('logout') }}">{{ 'Logout' if session.signed_in else 'Sign in' }}</a></li>
+					</ul>
+				</nav>
+			</header>
+
+			<div id="main">
+				<article id="prediction">
+					<h2 class="major">News Detection</h2>
+					{% if not ready %}<p>Model unavailable. Follow the README to enable predictions.</p>{% endif %}
+                    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+                    <form id="prediction-form"  method="post" action="{{ url_for('prediction') }}">
+						<input type="hidden" name="csrf" value="{{ session.csrf }}">
+						<div class="fields">
+							<div class="field">
+								<label for="text">News text · First 100 words</label>
+								<textarea name="text" id="text" rows="5" placeholder="Paste news article or snippet here..." required>{{ text if text else '' }}</textarea>
+							</div>
+						</div>
+						<ul class="actions">
+							<li><input type="submit" value="Start Analysis" {% if not ready %}disabled{% endif %} class="primary" /></li>
+							<li><input type="reset" value="Clear" onclick="document.getElementById('text').defaultValue=''"  /></li>
+						</ul>
+					</form>
+
+					{% if prediction %}
+					<hr />
+					<h2 class="major" id="result">Model prediction</h2>
+					<div class="result-verdict {{ 'true-label' if prediction == 'Real' or prediction == 'True' else 'fake-label' }}">
+						{{ prediction }}
+					</div>
+
+					<div class="word-scores">
+                        <div class="word-score-box"><div class="label">Fake score</div><div class="value">{{ "%.2f"|format(100 - actual_value) }}%</div></div>
+                        <div class="word-score-box"><div class="label">Real score</div><div class="value">{{ "%.2f"|format(actual_value) }}%</div></div>
+                    </div>
+                    <p style="text-align:center">These scores reflect language patterns. Check the facts with independent sources.</p>
+                    <div class="word-graph-container">
+                        <div class="word-graph-title">Word influence</div>
+                        <div class="word-graph-legend"><span class="legend-fake">Toward fake</span><span class="legend-real">Toward real</span></div>
+                        <div class="word-bars-list">
+							{% for item in bars %}
+							<div class="word-bar-row">
+								<div class="word-word-label">{{ item.token }}</div>
+								<div class="word-left-val">
+									{% if item.score < 0 %}{{ item.score }}{% endif %}
+								</div>
+								<div class="word-bar-track">
+									<div class="word-center-axis"></div>
+									{% if item.score >= 0 %}
+									<div class="word-bar positive" style="width: {{ (item.rel_bar / 2)|round(1) }}%; left: 50%;"></div>
+									{% else %}
+									<div class="word-bar negative" style="width: {{ (item.rel_bar / 2)|round(1) }}%; right: 50%;"></div>
+									{% endif %}
+								</div>
+								<div class="word-right-val">
+									{% if item.score >= 0 %}+{{ item.score }}{% endif %}
+								</div>
+							</div>
+							{% endfor %}
+						</div>
+					</div>
+
+					<p class="word-note">Each value is the Real score minus the score with that word removed, in percentage points. The chart shows the largest changes among up to 35 distinct words.</p>
+                    {% endif %}
+                </article>
+
+			</div>
+		</div>
+
+	<!-- BG -->
+		<div id="bg"></div>
+
+	<!-- Scripts -->
+		<script src="/static/js/jquery.min.js"></script>
+		<script src="/static/js/browser.min.js"></script>
+		<script src="/static/js/breakpoints.min.js"></script>
+		<script src="/static/js/util.js"></script>
+		<script src="/static/js/main.js"></script>
+
+		<script>
+			window.addEventListener('pageshow', () => document.getElementById('loading-overlay').style.display = 'none');
+            {% if error %}location.hash = 'prediction';{% endif %}
+            // Show loading overlay on form submission
+			document.getElementById('prediction-form').addEventListener('submit', function() {
+				document.getElementById('loading-overlay').style.display = 'flex';
+			});
+
+			// If we have prediction results, auto-open the article
+			{% if prediction %}
+			$(document).ready(function() {
+				location.hash = 'prediction';
+                setTimeout(() => document.getElementById('result').scrollIntoView(), 950);
+			});
+			{% endif %}
+		</script>
+
+	</body>
+</html>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 810">
+  <rect width="1440" height="810" fill="#20242a"/>
+  <g font-family="Georgia,serif" font-size="185" text-anchor="middle" font-weight="bold">
+    <g transform="translate(363 208) rotate(-11)">
+      <rect x="-110" y="-98" rx="14" width="220" height="222" fill="#0a0b0c"/>
+      <rect x="-110" y="-110" rx="14" width="220" height="220" fill="#c14d29" stroke="#ed6d39" stroke-width="3"/>
+      <text y="65" fill="#151619">F</text>
+    </g>
+    <g transform="translate(601 204) rotate(6)">
+      <rect x="-110" y="-98" rx="14" width="220" height="222" fill="#0a0b0c"/>
+      <rect x="-110" y="-110" rx="14" width="220" height="220" fill="#c14d29" stroke="#ed6d39" stroke-width="3"/>
+      <text y="65" fill="#151619">A</text>
+    </g>
+    <g transform="translate(839 194) rotate(-7)">
+      <rect x="-110" y="-98" rx="14" width="220" height="222" fill="#0a0b0c"/>
+      <rect x="-110" y="-110" rx="14" width="220" height="220" fill="#c14d29" stroke="#ed6d39" stroke-width="3"/>
+      <text y="65" fill="#151619">K</text>
+    </g>
+    <g transform="translate(1077 216) rotate(11)">
+      <rect x="-110" y="-98" rx="14" width="220" height="222" fill="#0a0b0c"/>
+      <rect x="-110" y="-110" rx="14" width="220" height="220" fill="#c14d29" stroke="#ed6d39" stroke-width="3"/>
+      <text y="65" fill="#151619">E</text>
+    </g>
+    <g transform="translate(363 601) rotate(9)">
+      <rect x="-110" y="-98" rx="14" width="220" height="222" fill="#0a0b0c"/>
+      <rect x="-110" y="-110" rx="14" width="220" height="220" fill="#101318" stroke="#303338" stroke-width="3"/>
+      <text y="65" fill="#b6b6b4">N</text>
+    </g>
+    <g transform="translate(601 610) rotate(-5)">
+      <rect x="-110" y="-98" rx="14" width="220" height="222" fill="#0a0b0c"/>
+      <rect x="-110" y="-110" rx="14" width="220" height="220" fill="#101318" stroke="#303338" stroke-width="3"/>
+      <text y="65" fill="#b6b6b4">E</text>
+    </g>
+    <g transform="translate(839 615) rotate(6)">
+      <rect x="-110" y="-98" rx="14" width="220" height="222" fill="#0a0b0c"/>
+      <rect x="-110" y="-110" rx="14" width="220" height="220" fill="#101318" stroke="#303338" stroke-width="3"/>
+      <text y="65" fill="#b6b6b4">W</text>
+    </g>
+    <g transform="translate(1077 578) rotate(-9)">
+      <rect x="-110" y="-98" rx="14" width="220" height="222" fill="#0a0b0c"/>
+      <rect x="-110" y="-110" rx="14" width="220" height="220" fill="#101318" stroke="#303338" stroke-width="3"/>
+      <text y="65" fill="#b6b6b4">S</text>
+    </g>
+  </g>
+</svg>
